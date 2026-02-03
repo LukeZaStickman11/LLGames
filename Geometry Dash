@@ -1,0 +1,108 @@
+Edit → Project Settings → Time
+Fixed Timestep = 0.0166667   (60 Hz, same as GD)
+Maximum Allowed Timestep = 0.0333
+Edit → Project Settings → Physics 2D
+Gravity Y = -30
+Velocity Iterations = 12
+Position Iterations = 12
+using UnityEngine;
+
+public enum GameMode { Cube, Ship, Wave }
+
+public class PlayerController : MonoBehaviour
+{
+    public GameMode mode = GameMode.Cube;
+
+    public float cubeJumpForce = 14f;
+    public float shipForce = 20f;
+    public float waveSpeed = 12f;
+
+    Rigidbody2D rb;
+    bool grounded;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    void Update()
+    {
+        if (Input.GetMouseButtonDown(0))
+            HandleInput(true);
+
+        if (Input.GetMouseButtonUp(0))
+            HandleInput(false);
+    }
+
+    void HandleInput(bool pressed)
+    {
+        switch (mode)
+        {
+            case GameMode.Cube:
+                if (pressed && grounded)
+                {
+                    rb.velocity = new Vector2(rb.velocity.x, cubeJumpForce);
+                }
+                break;
+
+            case GameMode.Ship:
+                if (pressed)
+                    rb.AddForce(Vector2.up * shipForce);
+                break;
+
+            case GameMode.Wave:
+                rb.velocity = new Vector2(waveSpeed, pressed ? waveSpeed : -waveSpeed);
+                break;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        // Constant forward movement
+        rb.velocity = new Vector2(10f, rb.velocity.y);
+    }
+
+    void OnCollisionEnter2D(Collision2D col)
+    {
+        if (col.contacts[0].normal.y > 0.5f)
+            grounded = true;
+    }
+
+    void OnCollisionExit2D(Collision2D col)
+    {
+        grounded = false;
+    }
+}
+if (mode == GameMode.Ship)
+{
+    rb.velocity += Vector2.down * 25f * Time.fixedDeltaTime;
+    rb.velocity = Vector2.ClampMagnitude(rb.velocity, 15f);
+}
+rb.velocity = new Vector2(waveSpeed, pressed ? waveSpeed : -waveSpeed);
+waveSpeed = 12–15
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public class Hazard : MonoBehaviour
+{
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
+using UnityEngine;
+
+public class CameraFollow : MonoBehaviour
+{
+    public Transform target;
+    public float ySmooth = 5f;
+
+    void LateUpdate()
+    {
+        Vector3 pos = transform.position;
+        pos.x = target.position.x + 5f;
+        pos.y = Mathf.Lerp(pos.y, target.position.y, Time.deltaTime * ySmooth);
+        transform.position = pos;
+    }
+}
